@@ -10,8 +10,7 @@ import {
   updateTaskStatus,
   updateTask,
 } from "../services/firestore";
-
-const API_URL = "http://127.0.0.1:8000";
+import { prioritizeTasksWithAI } from "../services/gemini";
 
 function Tasks() {
   const [tasks, setTasks] = useState([]);
@@ -268,24 +267,10 @@ function Tasks() {
   // AI Prioritize
   async function prioritizeTasks() {
     try {
-      const response = await fetch(
-        `${API_URL}/ai/prioritize`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            tasks: tasks.map(
-              (task) =>
-                `${task.title} (Deadline: ${task.deadline})`
-            ),
-          }),
-        }
+      const result = await prioritizeTasksWithAI(
+        tasks.map((task) => `${task.title} (Deadline: ${task.deadline})`)
       );
 
-      const data = await response.json();
-      const result = data.result ?? data;
       const workHours = tasks.length * 2;
       const availableHours = Math.max(8 - workHours, 0);
 
